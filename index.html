@@ -97,6 +97,13 @@ button[aria-pressed=true] .ico{animation:pop .35s steps(3)}@keyframes pop{50%{sc
 summary{cursor:pointer;margin:18px 0 4px;color:#ffcb3d;font-weight:700}
 .badge{font-size:15px;padding:5px 10px}
 h2{margin-top:12px}
+.who button.crumb{background:none;box-shadow:none;text-shadow:none;margin:0;padding:0;font-weight:400;color:#ffcb3d;text-decoration:underline;display:inline;white-space:normal;text-align:left}
+.who button.crumb:active{box-shadow:none}
+.pic+h2{margin-top:12px}
+.repo{display:block;width:calc(100% - 6px);text-align:left;white-space:normal;margin:0 3px 18px;padding:14px;background:#1e1a2e;color:#f4efe0;text-shadow:none;font-weight:400;overflow-wrap:anywhere}
+.repo b{display:flex;gap:8px;align-items:center;color:#ffcb3d;font-size:18px}.repo span{display:block;color:#c4bdda;font-size:14px;margin-top:4px}
+.crumbs{font-size:19px;margin:0 0 4px;overflow-wrap:anywhere}.crumbs span{color:#8f87ad}
+.gap{margin:14px 0 22px}
 </style></head><body><div id="app"><header><h1>entreabierto<i></i></h1><span>maqueta</span></header><main></main></div>
 <script>
 const art=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};
@@ -118,8 +125,10 @@ const posts=[
  {u:'marta',c:'#ff5a36',s:'mar',t:'Donde nos conocimos',d:'Si sabes el nombre de la playa, entras ya. (Prueba: coral)',when:'hace 3 h',likes:24,notes:['¿Era en Cádiz? Voy a probar.'],start:-64800e3,wait:172800e3,key:'coral',text:'Era la primera tarde de agosto.\nTodavía guardo la piedra que me diste.',link:'https://example.com/nuestra-cancion'},
  {u:'leo',c:'#3a6ee8',s:'tarta',t:'No abrir antes del viernes',d:'Va en serio.',when:'ayer',likes:11,start:-90000e3,wait:604800e3,key:'',text:'¡Feliz cumpleaños!',link:''},
  {u:'ana',c:'#2f9e6e',s:'bosque',t:'El camino de vuelta',d:'Ya está casi.',when:'hace 2 días',likes:37,start:-158400e3,wait:172800e3,key:'',text:'Gira a la izquierda en el roble grande.',link:''}];
+const houses=[{id:'marta',u:'marta',name:'recuerdos',desc:'Cosas que guardo para quien sepa llamar.'},{id:'leo',u:'leo',name:'fiestas',desc:'Sorpresas con fecha.'},{id:'ana',u:'ana',name:'caminos',desc:'Rutas y secretos.'}];
+posts.forEach(p=>p.h=p.u);
 const born=Date.now();posts.forEach(p=>p.start+=born);
-const ICONS={lock:'..1111...1....1..1....1.111111111111111111.11.111111111111111111',clock:'11111111.1....1...1..1.....11.....1111...1.11.1..1....111111111',heart:'.........11..11.111111111111111111111111.111111...1111.....11...',note:'1111111.1.....111.111.111.....111.11111.1.....1111111111........',key:'.................111....1...1...1...11111...1.1..111............',home:'...11.....1111...111111.11111111.111111..11..11..11..11..111111.',plus:'...11......11......11...11111111111111111...11......11......11...',me:'..1111....1111....1111.....11....111111.11111111111111111111111.',check:'..............11.....111.1..111..11111....111......1............'};
+const ICONS={street:'.11..11..11..11.11111111....................111111111.11.11.11.1',lock:'..1111...1....1..1....1.111111111111111111.11.111111111111111111',clock:'11111111.1....1...1..1.....11.....1111...1.11.1..1....111111111',heart:'.........11..11.111111111111111111111111.111111...1111.....11...',note:'1111111.1.....111.111.111.....111.11111.1.....1111111111........',key:'.................111....1...1...1...11111...1.1..111............',home:'...11.....1111...111111.11111111.111111..11..11..11..11..111111.',plus:'...11......11......11...11111111111111111...11......11......11...',me:'..1111....1111....1111.....11....111111.11111111111111111111111.',check:'..............11.....111.1..111..11111....111......1............'};
 const icon=(n,c='#f4efe0')=>{const url=art(8,8,g=>{g.fillStyle=c;[...ICONS[n]].slice(0,64).forEach((v,i)=>v==='1'&&g.fillRect(i%8,i/8|0,1,1))}).toDataURL();return el('i',{className:'ico',ariaHidden:'true',style:`background-image:url(${url})`})};
 const avatar=(n,c)=>art(5,5,g=>{let q=[...n].reduce((a,x)=>a*31+x.charCodeAt(0),7);g.fillStyle='#2a2442';g.fillRect(0,0,5,5);g.fillStyle=c;for(let y=0;y<5;y++)for(let x=0;x<3;x++){q=(q*16807)%2147483647;if(q&4){g.fillRect(x,y,1,1);g.fillRect(4-x,y,1,1)}}});
 // cuanto más abierto, más píxeles: de 8 a 400 de ancho
@@ -128,7 +137,9 @@ const main=document.querySelector('main'),calm=matchMedia('(prefers-reduced-moti
 const image=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
 const progress=p=>p.open?1:Math.min(1,(Date.now()-p.start)/p.wait);
 const left=ms=>{const s=Math.ceil(ms/1000),d=s/86400|0,h=s%86400/3600|0,m=s%3600/60|0;return d?`${d} d ${h} h`:h?`${h} h ${m} min`:m?`${m} min ${s%60} s`:`${s} s`};
-const save=()=>{try{localStorage.mine=JSON.stringify(posts.filter(p=>p.u==='tú').map(({full,...p})=>p))}catch{}};
+const save=()=>{try{localStorage.mine=JSON.stringify(posts.filter(p=>p.u==='tú').map(({full,...p})=>p));localStorage.houses=JSON.stringify(houses.filter(h=>h.u==='tú'))}catch{}};
+const houseOf=p=>houses.find(h=>h.id===p.h);
+const addHouse=(name,desc)=>{const h={id:'h'+Date.now(),u:'tú',name,desc};houses.push(h);save();return h};
 let live=[];
 function reveal(post,done){const from=progress(post),t0=performance.now();post.anim=true;
   const step=t=>{const k=calm?1:Math.min(1,(t-t0)/1800);post.shown=from+(1-from)*k;live.forEach(f=>f());if(k<1)requestAnimationFrame(step);else{post.anim=false;post.open=true;save();live.forEach(f=>f());done&&done()}};requestAnimationFrame(step)}
@@ -143,7 +154,7 @@ function card(post){
   const v=view(post),open=el('button',{onclick:()=>inside(post)}),again=()=>{const w=progress(post)>=1?'Entrar':post.key?'Llamar con clave':'Llamar';if(w!==open.textContent)open.replaceChildren(icon('key','#fff'),w)};
   again();live.push(again);
   const box=el('div',{className:'pic',onclick:()=>inside(post)},v.pic,v.badge);
-  return el('article',{},el('div',{className:'who'},avatar(post.u,post.c),el('div',{},el('b',{textContent:post.u}),el('small',{textContent:post.when}))),box,el('h2',{textContent:post.t}),el('p',{textContent:post.d}),el('div',{className:'act'},open,like(post),el('button',{className:'alt',ariaLabel:`${(post.notes??[]).length} notas`,onclick:()=>inside(post)},icon('note'),String((post.notes??[]).length))))}
+  return el('article',{},el('div',{className:'who'},avatar(post.u,post.c),el('div',{},el('b',{textContent:post.u}),' / ',el('button',{type:'button',className:'crumb',textContent:houseOf(post).name,onclick:()=>go(tab,post.h)}),el('small',{textContent:post.when}))),box,el('h2',{textContent:post.t}),el('p',{textContent:post.d}),el('div',{className:'act'},open,like(post),el('button',{className:'alt',ariaLabel:`${(post.notes??[]).length} notas`,onclick:()=>inside(post)},icon('note'),String((post.notes??[]).length))))}
 function like(post){const b=el('button',{className:'alt',ariaLabel:'Me gusta',onclick:()=>{post.liked=!post.liked;save();paintLike()}});
   const paintLike=()=>{b.setAttribute('aria-pressed',!!post.liked);b.replaceChildren(icon('heart',post.liked?'#d8263c':'#f4efe0'),String((post.likes??0)+(post.liked?1:0)))};paintLike();return b}
 function sheet(title,...body){
@@ -235,27 +246,40 @@ function create(){
   more.onchange=async()=>{try{images=await Promise.all([...more.files].slice(0,4).map(readPhoto));err.textContent=more.files.length>4?'Solo se guardan las 4 primeras.':''}catch{images=[];err.textContent='No pude abrir una de esas imágenes.'}};
   const t=el('input',{maxLength:60,ariaLabel:'Título'}),d=el('input',{maxLength:120,ariaLabel:'Pista'}),text=el('textarea',{rows:4,maxLength:2000,ariaLabel:'Carta'}),link=el('input',{type:'url',placeholder:'https://',ariaLabel:'Enlace'}),key=el('input',{maxLength:40,ariaLabel:'Clave',autocomplete:'off'}),wait=el('select',{ariaLabel:'Se abre sola en'});
   for(const[ms,name]of[[60e3,'1 minuto (para probar)'],[3600e3,'1 hora'],[86400e3,'1 día'],[172800e3,'48 horas'],[604800e3,'1 semana']])wait.append(el('option',{value:ms,textContent:name}));
+  const where=el('select',{ariaLabel:'Casa'}),mine=houses.filter(h=>h.u==='tú');
+  where.append(...(mine.length?mine.map(h=>el('option',{value:h.id,textContent:h.name,selected:h.id===house})):[el('option',{value:'',textContent:'mi-casa (se crea ahora)'})]));
   const lab=(x,c)=>[el('label',{textContent:x}),c];
   const form=el('form',{noValidate:true,onsubmit:e=>{e.preventDefault();const url=link.value.trim();
     if(!t.value.trim())return err.textContent='Ponle un título.';
     if(!text.value.trim()&&!url&&!photo&&!images.length)return err.textContent='Pon algo dentro: una foto, una carta o un enlace.';
     if(url&&!(url.startsWith('https://')&&URL.canParse(url)))return err.textContent='El enlace debe empezar por https://';
-    const post={u:'tú',c:'#8b4fd8',s:'mar',photo,t:t.value.trim(),d:d.value.trim(),when:'ahora',start:Date.now(),wait:+wait.value,key:key.value.trim(),text:text.value.trim(),link:url,images,full};
-    posts.unshift(post);save();tab='inicio';only=null;dlg.close();scrollTo(0,0)}},
-    ...[lab('Tu foto (si no eliges, va esta de ejemplo)',file),el('div',{className:'pic',style:'margin-top:10px'},pre),lab('Mueve para ver cómo se va aclarando',range),lab('Título',t),lab('Carta de dentro',text),lab('Se abre sola en',wait)].flat(),el('details',{},el('summary',{textContent:'Más opciones'}),...[lab('Clave para entrar antes',key),lab('Pista que ven todos',d),lab('Fotos de dentro (hasta 4)',more),lab('Enlace de dentro',link)].flat()),err,el('div',{className:'act'},el('button',{textContent:'Crear publicación'})));
+    const post={u:'tú',c:'#8b4fd8',s:'mar',photo,t:t.value.trim(),d:d.value.trim(),when:'ahora',start:Date.now(),wait:+wait.value,key:key.value.trim(),text:text.value.trim(),link:url,images,full,h:where.value||addHouse('mi-casa','').id};
+    posts.unshift(post);save();if(house)house=post.h;else tab='inicio';only=null;dlg.close();scrollTo(0,0)}},
+    ...[lab('Tu foto (si no eliges, va esta de ejemplo)',file),el('div',{className:'pic',style:'margin-top:10px'},pre),lab('Mueve para ver cómo se va aclarando',range),lab('Título',t),lab('¿En qué casa?',where),lab('Carta de dentro',text),lab('Se abre sola en',wait)].flat(),el('details',{},el('summary',{textContent:'Más opciones'}),...[lab('Clave para entrar antes',key),lab('Pista que ven todos',d),lab('Fotos de dentro (hasta 4)',more),lab('Enlace de dentro',link)].flat()),err,el('div',{className:'act'},el('button',{textContent:'Crear publicación'})));
   const dlg=sheet('Crear',el('h2',{textContent:'Nueva publicación'}),form)}
-let tab='inicio',only=null;
+let tab='inicio',only=null,house=null;
 function people(){const names=[...new Map(posts.map(p=>[p.u,p.c]))];
   return el('div',{className:'people'},...names.map(([u,c])=>{const b=el('button',{onclick:()=>{only=only===u?null:u;render()}},avatar(u,c),u);b.setAttribute('aria-pressed',only===u);return b}))}
-function profile(){const mine=posts.filter(p=>p.u==='tú'),likes=mine.reduce((n,p)=>n+(p.liked?1:0),0);
-  return[el('div',{className:'me'},avatar('tú','#8b4fd8'),el('div',{},el('h2',{textContent:'tú'}),el('p',{textContent:`${mine.length} publicaciones · ${likes} me gusta`}))),...(mine.length?mine.map(card):[el('p',{textContent:'Todavía no has creado nada.'})])]}
-function render(){if(document.querySelector('dialog'))return;live=[];main.replaceChildren(...(tab==='yo'?profile():[people(),...posts.filter(p=>!only||p.u===only).map(card)]));
+function go(t,h=null){tab=t;house=h;only=null;render();scrollTo(0,0)}
+function myHouses(){const mine=houses.filter(h=>h.u==='tú');
+  const name=el('input',{maxLength:40,placeholder:'nombre-de-la-casa',ariaLabel:'Nombre de la casa'}),desc=el('input',{maxLength:100,placeholder:'¿Qué vas a guardar? (opcional)',ariaLabel:'Descripción de la casa'}),err=el('p',{className:'err',role:'alert'});
+  const form=el('form',{className:'card',hidden:mine.length>0,onsubmit:e=>{e.preventDefault();const n=name.value.trim();if(!n)return err.textContent='Ponle un nombre.';go('casas',addHouse(n,desc.value.trim()).id)}},el('small',{textContent:'Nueva casa'}),name,desc,err,el('button',{textContent:'Crear casa'}));
+  return[el('h2',{textContent:'Mis casas'}),el('p',{textContent:'Cada casa guarda tus puertas.'}),el('div',{className:'gap'},
+    ...mine.map(h=>{const list=posts.filter(p=>p.h===h.id),locked=list.filter(p=>progress(p)<1).length;
+      return el('button',{type:'button',className:'repo',onclick:()=>go('casas',h.id)},el('b',{},icon('home','#ffcb3d'),h.name),h.desc?el('span',{textContent:h.desc}):'',el('span',{textContent:`${list.length} ${list.length===1?'puerta':'puertas'} · ${locked} con candado`}))}),
+    mine.length?el('button',{textContent:'+ Nueva casa',onclick:e=>{form.hidden=false;e.target.hidden=true;name.focus()}}):'',form)]}
+function houseView(){const h=houses.find(x=>x.id===house),list=posts.filter(p=>p.h===house);
+  return[el('button',{className:'alt',textContent:'← Volver',onclick:()=>go(tab)}),el('h2',{className:'crumbs'},el('span',{textContent:h.u+' / '}),h.name),el('p',{textContent:h.desc}),
+    el('div',{className:'gap'},h.u==='tú'?el('button',{textContent:'+ Nueva puerta',onclick:create}):''),...(list.length?list.map(card):[el('p',{textContent:'Esta casa aún no tiene puertas.'})])]}
+function render(){if(document.querySelector('dialog'))return;live=[];main.replaceChildren(...(house?houseView():tab==='casas'?myHouses():[people(),...posts.filter(p=>!only||p.u===only).map(card)]));
   const item=(id,ic,name,go)=>{const b=el('button',{onclick:go},icon(ic,'#fff'),name);if(tab===id)b.setAttribute('aria-current','page');return b};
-  const goTo=id=>()=>{tab=id;only=null;render();scrollTo(0,0)};
-  document.querySelector('nav').replaceChildren(item('inicio','home','Inicio',goTo('inicio')),item('crear','plus','Crear',create),item('yo','me','Yo',goTo('yo')))}
+  const goTo=id=>()=>go(id);
+  document.querySelector('nav').replaceChildren(item('inicio','street','Inicio',goTo('inicio')),item('crear','plus','Crear',create),item('casas','home','Mis casas',goTo('casas')))}
 (async()=>{
   for(const p of posts)p.full=sceneArt(p.s);
   try{for(const p of JSON.parse(localStorage.mine||'[]').reverse()){p.full=sceneArt('mar');if(p.photo){const i=await image(p.photo);p.full=art(400,300,g=>g.drawImage(i,0,0))}p.when='tuya';posts.unshift(p)}}catch{}
+  try{houses.push(...JSON.parse(localStorage.houses||'[]'))}catch{}
+  const lost=posts.filter(p=>!houseOf(p));if(lost.length){const h=addHouse('mi-casa','');lost.forEach(p=>p.h=h.id);save()}
   document.body.append(el('nav',{ariaLabel:'Secciones'}));render();
   setInterval(()=>live.forEach(f=>f()),1000)})();
 </script></body></html>
