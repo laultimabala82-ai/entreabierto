@@ -122,7 +122,7 @@ const sceneArt=name=>{const small=art(100,75,g=>{g.scale(.25,.25);scenes[name](g
     if(name==='tarta'){const c=['#e5566d','#4a6fa5','#ffb703','#fff5ea'];for(let i=0;i<40;i++){g.fillStyle=c[i%4];g.fillRect((i*89)%400,(i*53)%130,8,8)}}
     if(name==='bosque'){g.fillStyle='#fff';for(const[x,y,w]of[[180,40,60],[196,32,32],[300,76,56],[312,68,28]])g.fillRect(x,y,w,12)}});
   return art(400,300,g=>{g.imageSmoothingEnabled=false;g.drawImage(small,0,0,400,300)})};
-const ICONS={street:'.11..11..11..11.11111111....................111111111.11.11.11.1',lock:'..1111...1....1..1....1.111111111111111111.11.111111111111111111',clock:'11111111.1....1...1..1.....11.....1111...1.11.1..1....111111111',heart:'.........11..11.111111111111111111111111.111111...1111.....11...',note:'1111111.1.....111.111.111.....111.11111.1.....1111111111........',key:'.................111....1...1...1...11111...1.1..111............',home:'...11.....1111...111111.11111111.111111..11..11..11..11..111111.',plus:'...11......11......11...11111111111111111...11......11......11...',me:'..1111....1111....1111.....11....111111.11111111111111111111111.',check:'..............11.....111.1..111..11111....111......1............'};
+const ICONS={share:'...11......1111....1111.....11......11...1..11..11....1111111111',street:'.11..11..11..11.11111111....................111111111.11.11.11.1',lock:'..1111...1....1..1....1.111111111111111111.11.111111111111111111',clock:'11111111.1....1...1..1.....11.....1111...1.11.1..1....111111111',heart:'.........11..11.111111111111111111111111.111111...1111.....11...',note:'1111111.1.....111.111.111.....111.11111.1.....1111111111........',key:'.................111....1...1...1...11111...1.1..111............',home:'...11.....1111...111111.11111111.111111..11..11..11..11..111111.',plus:'...11......11......11...11111111111111111...11......11......11...',me:'..1111....1111....1111.....11....111111.11111111111111111111111.',check:'..............11.....111.1..111..11111....111......1............'};
 const icon=(n,c='#f4efe0')=>{const url=art(8,8,g=>{g.fillStyle=c;[...ICONS[n]].slice(0,64).forEach((v,i)=>v==='1'&&g.fillRect(i%8,i/8|0,1,1))}).toDataURL();return el('i',{className:'ico',ariaHidden:'true',style:`background-image:url(${url})`})};
 const avatar=(n,c)=>art(5,5,g=>{let q=[...n].reduce((a,x)=>a*31+x.charCodeAt(0),7);g.fillStyle='#2a2442';g.fillRect(0,0,5,5);g.fillStyle=c;for(let y=0;y<5;y++)for(let x=0;x<3;x++){q=(q*16807)%2147483647;if(q&4){g.fillRect(x,y,1,1);g.fillRect(4-x,y,1,1)}}});
 // cuanto más abierto, más píxeles: de 8 a 400 de ancho
@@ -194,12 +194,25 @@ function card(post){
   return el('article',{},who(post,h?[' / ',el('button',{type:'button',className:'crumb',textContent:h.name,onclick:()=>go(tab,h.id)})]:[]),
     el('div',{className:'pic',onclick:()=>inside(post)},v.pic,v.badge),el('h2',{textContent:post.t}),el('p',{textContent:post.d}),
     el('div',{className:'act'},el('button',{onclick:()=>inside(post)},icon('key','#fff'),post.open?'Entrar':post.hasKey?'Llamar con clave':'Ver'),like(post),
-      el('button',{className:'alt',ariaLabel:`${post.notes} notas`,onclick:()=>inside(post)},icon('note'),String(post.notes))))}
+      el('button',{className:'alt',ariaLabel:`${post.notes} notas`,onclick:()=>inside(post)},icon('note'),String(post.notes)),shareButton(post)))}
 function like(post){
   const b=el('button',{className:'alt',ariaLabel:'Me gusta'});
   const paintLike=()=>{b.setAttribute('aria-pressed',post.liked);b.replaceChildren(icon('heart',post.liked?'#d8263c':'#f4efe0'),String(post.likes))};
   const toggle=async()=>{b.disabled=true;try{const{liked}=await api('POST',`/posts/${post.id}/like`);post.likes+=liked===post.liked?0:liked?1:-1;post.liked=liked;paintLike()}catch(e){alert(e.message)}b.disabled=false};
   b.onclick=()=>data.me?toggle():join(toggle);paintLike();return b}
+// cada puerta tiene su enlace: #p=su-id
+const linkOf=id=>location.origin+location.pathname+'#p='+id;
+function shareButton(post,label){
+  const b=el('button',{type:'button',className:'alt',ariaLabel:'Compartir puerta'});
+  const paintShare=(t=label)=>b.replaceChildren(icon('share'),...(t?[t]:[]));paintShare();
+  b.onclick=async()=>{const url=linkOf(post.id);
+    if(navigator.share){try{await navigator.share({title:post.t,url});return}catch(e){if(e.name==='AbortError')return}}
+    try{await navigator.clipboard.writeText(url);paintShare('Copiado');setTimeout(()=>paintShare(),2000)}catch{prompt('Copia el enlace de la puerta:',url)}};
+  return b}
+async function openLink(){
+  const id=location.hash.match(/^#p=([\w-]+)$/)?.[1];if(!id||document.querySelector('dialog'))return;
+  try{inside(stamp((await api('GET','/posts/'+id)).post))}
+  catch(e){const d=sheet('Puerta',el('p',{className:'err',role:'alert',textContent:e.message}));d.addEventListener('close',()=>history.replaceState(null,'',location.pathname))}}
 function sheet(title,...body){
   const d=el('dialog'),close=el('button',{className:'alt',textContent:'← Volver',onclick:()=>d.close()});
   d.setAttribute('aria-label',title);d.append(el('div',{className:'top'},close),...body);d.addEventListener('close',()=>{d.remove();if(!document.querySelector('dialog'))reload()});document.body.append(d);d.showModal();return d}
@@ -257,7 +270,8 @@ function inside(post){
       if(d.post.open){if(animate&&!post.open)await clear(d.post.pic);else await draw(v.pic,d.post.pic);post.open=true;v.badge.hidden=true;open(d)}else{stamp(Object.assign(post,d.post));await draw(v.pic,post.pic);closed()}}
     catch(e){content.replaceChildren(el('p',{className:'err',role:'alert',textContent:e.message}))}};
   post.expired=()=>fetchDoor(true);
-  const dlg=sheet(post.t,who(post),frame,el('h2',{textContent:post.t}),el('p',{textContent:post.d}),content);
+  const dlg=sheet(post.t,who(post),frame,el('h2',{textContent:post.t}),el('p',{textContent:post.d}),el('div',{className:'act'},shareButton(post,'Compartir enlace')),content);
+  dlg.addEventListener('close',()=>history.replaceState(null,'',location.pathname));
   fetchDoor(false)}
 function create(){
   if(!data.me)return join(create);
@@ -304,7 +318,7 @@ function houseView(){const h=data.houses.find(x=>x.id===house),back=el('button',
 function render(){live=[];main.replaceChildren(...(house?houseView():tab==='casas'?myHouses():[people(),...(data.posts.length?data.posts.filter(p=>!only||p.u===only).map(card):[el('p',{textContent:'Todavía no hay puertas. Crea la primera.'})])]));
   const item=(id,ic,name,run)=>{const b=el('button',{onclick:run},icon(ic,'#fff'),name);if(tab===id)b.setAttribute('aria-current','page');return b};
   document.querySelector('nav').replaceChildren(item('inicio','street','Inicio',()=>go('inicio')),item('crear','plus','Crear',create),item('casas','home','Mis casas',()=>go('casas')))}
-document.body.append(el('nav',{ariaLabel:'Secciones'}));main.replaceChildren(el('p',{textContent:'Cargando…'}));reload();
+document.body.append(el('nav',{ariaLabel:'Secciones'}));main.replaceChildren(el('p',{textContent:'Cargando…'}));reload().then(openLink);addEventListener('hashchange',openLink);
 setInterval(()=>live.forEach(f=>f()),1000);
 // lo nuevo de otros llega solo, sin pisar lo que estés escribiendo
 setInterval(()=>{if(!document.hidden&&!document.querySelector('dialog')&&!main.querySelector('form:not([hidden])'))load().catch(()=>{})},30000);
