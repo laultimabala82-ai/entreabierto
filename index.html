@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Entreabierto</title>
-<meta name="claude:search" content="Maqueta de red social donde las publicaciones llegan pixeladas y se aclaran con el tiempo o al llamar con la clave.">
+<meta name="claude:search" content="Red social en pixel art donde las publicaciones llegan pixeladas y se aclaran con el tiempo o al llamar con la clave.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:I;src:url(pixel.woff2);font-weight:400}@font-face{font-family:I;src:url(pixelb.woff2);font-weight:600 800}
@@ -104,7 +104,8 @@ h2{margin-top:12px}
 .repo b{display:flex;gap:8px;align-items:center;color:#ffcb3d;font-size:18px}.repo span{display:block;color:#c4bdda;font-size:14px;margin-top:4px}
 .crumbs{font-size:19px;margin:0 0 4px;overflow-wrap:anywhere}.crumbs span{color:#8f87ad}
 .gap{margin:14px 0 22px}
-</style></head><body><div id="app"><header><h1>entreabierto<i></i></h1><span>maqueta</span></header><main></main></div>
+.danger{margin-top:22px}main>.err{margin:20px 3px}
+</style></head><body><div id="app"><header><h1>entreabierto<i></i></h1><span></span></header><main></main></div>
 <script>
 const art=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
@@ -121,13 +122,6 @@ const sceneArt=name=>{const small=art(100,75,g=>{g.scale(.25,.25);scenes[name](g
     if(name==='tarta'){const c=['#e5566d','#4a6fa5','#ffb703','#fff5ea'];for(let i=0;i<40;i++){g.fillStyle=c[i%4];g.fillRect((i*89)%400,(i*53)%130,8,8)}}
     if(name==='bosque'){g.fillStyle='#fff';for(const[x,y,w]of[[180,40,60],[196,32,32],[300,76,56],[312,68,28]])g.fillRect(x,y,w,12)}});
   return art(400,300,g=>{g.imageSmoothingEnabled=false;g.drawImage(small,0,0,400,300)})};
-const posts=[
- {u:'marta',c:'#ff5a36',s:'mar',t:'Donde nos conocimos',d:'Si sabes el nombre de la playa, entras ya. (Prueba: coral)',when:'hace 3 h',likes:24,notes:['¿Era en Cádiz? Voy a probar.'],start:-64800e3,wait:172800e3,key:'coral',text:'Era la primera tarde de agosto.\nTodavía guardo la piedra que me diste.',link:'https://example.com/nuestra-cancion'},
- {u:'leo',c:'#3a6ee8',s:'tarta',t:'No abrir antes del viernes',d:'Va en serio.',when:'ayer',likes:11,start:-90000e3,wait:604800e3,key:'',text:'¡Feliz cumpleaños!',link:''},
- {u:'ana',c:'#2f9e6e',s:'bosque',t:'El camino de vuelta',d:'Ya está casi.',when:'hace 2 días',likes:37,start:-158400e3,wait:172800e3,key:'',text:'Gira a la izquierda en el roble grande.',link:''}];
-const houses=[{id:'marta',u:'marta',name:'recuerdos',desc:'Cosas que guardo para quien sepa llamar.'},{id:'leo',u:'leo',name:'fiestas',desc:'Sorpresas con fecha.'},{id:'ana',u:'ana',name:'caminos',desc:'Rutas y secretos.'}];
-posts.forEach(p=>p.h=p.u);
-const born=Date.now();posts.forEach(p=>p.start+=born);
 const ICONS={street:'.11..11..11..11.11111111....................111111111.11.11.11.1',lock:'..1111...1....1..1....1.111111111111111111.11.111111111111111111',clock:'11111111.1....1...1..1.....11.....1111...1.11.1..1....111111111',heart:'.........11..11.111111111111111111111111.111111...1111.....11...',note:'1111111.1.....111.111.111.....111.11111.1.....1111111111........',key:'.................111....1...1...1...11111...1.1..111............',home:'...11.....1111...111111.11111111.111111..11..11..11..11..111111.',plus:'...11......11......11...11111111111111111...11......11......11...',me:'..1111....1111....1111.....11....111111.11111111111111111111111.',check:'..............11.....111.1..111..11111....111......1............'};
 const icon=(n,c='#f4efe0')=>{const url=art(8,8,g=>{g.fillStyle=c;[...ICONS[n]].slice(0,64).forEach((v,i)=>v==='1'&&g.fillRect(i%8,i/8|0,1,1))}).toDataURL();return el('i',{className:'ico',ariaHidden:'true',style:`background-image:url(${url})`})};
 const avatar=(n,c)=>art(5,5,g=>{let q=[...n].reduce((a,x)=>a*31+x.charCodeAt(0),7);g.fillStyle='#2a2442';g.fillRect(0,0,5,5);g.fillStyle=c;for(let y=0;y<5;y++)for(let x=0;x<3;x++){q=(q*16807)%2147483647;if(q&4){g.fillRect(x,y,1,1);g.fillRect(4-x,y,1,1)}}});
@@ -135,31 +129,7 @@ const avatar=(n,c)=>art(5,5,g=>{let q=[...n].reduce((a,x)=>a*31+x.charCodeAt(0),
 const paint=(c,full,p)=>{const w=Math.round(8*Math.pow(50,p*p)),h=Math.round(w*.75);c.width=w;c.height=h;c.getContext('2d').drawImage(full,0,0,w,h)};
 const main=document.querySelector('main'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const image=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
-const progress=p=>p.open?1:Math.min(1,(Date.now()-p.start)/p.wait);
 const left=ms=>{const s=Math.ceil(ms/1000),d=s/86400|0,h=s%86400/3600|0,m=s%3600/60|0;return d?`${d} d ${h} h`:h?`${h} h ${m} min`:m?`${m} min ${s%60} s`:`${s} s`};
-const save=()=>{try{localStorage.mine=JSON.stringify(posts.filter(p=>p.u==='tú').map(({full,...p})=>p));localStorage.houses=JSON.stringify(houses.filter(h=>h.u==='tú'))}catch{}};
-const houseOf=p=>houses.find(h=>h.id===p.h);
-const addHouse=(name,desc)=>{const h={id:'h'+Date.now(),u:'tú',name,desc};houses.push(h);save();return h};
-let live=[];
-function reveal(post,done){const from=progress(post),t0=performance.now();post.anim=true;
-  const step=t=>{const k=calm?1:Math.min(1,(t-t0)/1800);post.shown=from+(1-from)*k;live.forEach(f=>f());if(k<1)requestAnimationFrame(step);else{post.anim=false;post.open=true;save();live.forEach(f=>f());done&&done()}};requestAnimationFrame(step)}
-// vista de una publicación: imagen + barra + estado, se refresca sola
-function view(post){
-  const pic=document.createElement('canvas'),badge=el('span',{className:'badge'});let last=-1,seen='';
-  pic.setAttribute('role','img');pic.setAttribute('aria-label',post.t);
-  const update=()=>{const p=post.anim?post.shown:progress(post);if(p!==last){last=p;paint(pic,post.full,p)}
-    badge.hidden=p>=1;const words=left(Math.max(0,post.wait-(Date.now()-post.start)));if(words!==seen)badge.replaceChildren(icon('lock','#ffcb3d'),seen=words)};
-  update();live.push(update);return{pic,badge}}
-function card(post){
-  const v=view(post),open=el('button',{onclick:()=>inside(post)}),again=()=>{const w=progress(post)>=1?'Entrar':post.key?'Llamar con clave':'Llamar';if(w!==open.textContent)open.replaceChildren(icon('key','#fff'),w)};
-  again();live.push(again);
-  const box=el('div',{className:'pic',onclick:()=>inside(post)},v.pic,v.badge);
-  return el('article',{},el('div',{className:'who'},avatar(post.u,post.c),el('div',{},el('b',{textContent:post.u}),' / ',el('button',{type:'button',className:'crumb',textContent:houseOf(post).name,onclick:()=>go(tab,post.h)}),el('small',{textContent:post.when}))),box,el('h2',{textContent:post.t}),el('p',{textContent:post.d}),el('div',{className:'act'},open,like(post),el('button',{className:'alt',ariaLabel:`${(post.notes??[]).length} notas`,onclick:()=>inside(post)},icon('note'),String((post.notes??[]).length))))}
-function like(post){const b=el('button',{className:'alt',ariaLabel:'Me gusta',onclick:()=>{post.liked=!post.liked;save();paintLike()}});
-  const paintLike=()=>{b.setAttribute('aria-pressed',!!post.liked);b.replaceChildren(icon('heart',post.liked?'#d8263c':'#f4efe0'),String((post.likes??0)+(post.liked?1:0)))};paintLike();return b}
-function sheet(title,...body){
-  const d=el('dialog'),close=el('button',{className:'alt',textContent:'← Volver',onclick:()=>d.close()});
-  d.setAttribute('aria-label',title);d.append(el('div',{className:'top'},close),...body);d.addEventListener('close',()=>{d.remove();render()});document.body.append(d);d.showModal();return d}
 let ac;
 function beep(f,d=.08,type='square',when=0){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac??=new C();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
 // La llave entra, gira, el candado salta. ok=false: el candado se sacude en rojo.
@@ -193,93 +163,149 @@ const stickerURL=n=>art(8,8,g=>[...STICKERS[n]].slice(0,64).forEach((ch,i)=>{if(
 // foto reducida para que quepa en el navegador
 const readPhoto=async f=>{const bmp=await createImageBitmap(f),k=Math.min(1,600/Math.max(bmp.width,bmp.height));return art(Math.round(bmp.width*k),Math.round(bmp.height*k),(g,w,h)=>g.drawImage(bmp,0,0,w,h)).toDataURL('image/jpeg',.7)};
 const clamp=v=>Math.min(95,Math.max(5,v));
-function stickerLayer(post,frame){
+// Lo cerrado vive en el servidor: aquí solo llega lo que ya se puede ver.
+const API=['localhost','127.0.0.1'].includes(location.hostname)?'http://localhost:8787':'https://entreabierto.laultimabala82.workers.dev';
+let token='';try{token=localStorage.token||''}catch{}
+async function api(method,path,body){
+  let res;try{res=await fetch(API+path,{method,headers:{...(token&&{authorization:'Bearer '+token}),...(body&&{'content-type':'application/json'})},body:body&&JSON.stringify(body)})}catch{throw new Error('Sin conexión con el servidor. Prueba otra vez.')}
+  const out=await res.json().catch(()=>({}));if(!res.ok)throw new Error(out.error||'Algo falló. Prueba otra vez.');return out}
+let data={me:null,houses:[],posts:[]},tab='inicio',only=null,house=null,live=[];
+const COLORS=['#ff5a36','#3a6ee8','#2f9e6e','#8b4fd8','#e0a83a','#35a0a0','#d8507a'];
+const color=n=>COLORS[[...n].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)%COLORS.length];
+const ago=t=>{const m=(Date.now()-t)/60000|0;return m<1?'ahora':m<60?`hace ${m} min`:m<1440?`hace ${m/60|0} h`:`hace ${m/1440|0} d`};
+const stamp=p=>{p.end=Date.now()+p.left;return p};
+async function load(){
+  const d=await api('GET','/feed'+(house?'?h='+encodeURIComponent(house):''));d.posts.forEach(stamp);data=d;render()}
+const fail=e=>{main.replaceChildren(el('p',{className:'err',role:'alert',textContent:e.message}),el('button',{textContent:'Reintentar',onclick:()=>load().catch(fail)}))};
+const reload=()=>load().catch(fail);
+function go(t,h=null){tab=t;house=h;only=null;scrollTo(0,0);render();reload()}
+// dibuja una imagen del servidor en un lienzo, a su tamaño (los píxeles se ven grandes)
+const draw=async(canvas,src)=>{if(!src)return;const i=await image(src);canvas.width=i.width;canvas.height=i.height;canvas.getContext('2d').drawImage(i,0,0)};
+function view(post){
+  const pic=document.createElement('canvas'),badge=el('span',{className:'badge'});let seen='',done=post.open;
+  pic.width=8;pic.height=6;pic.setAttribute('role','img');pic.setAttribute('aria-label',post.t);draw(pic,post.pic);
+  const update=()=>{const ms=Math.max(0,post.end-Date.now());badge.hidden=post.open;const w=left(ms);if(w!==seen)badge.replaceChildren(icon('lock','#ffcb3d'),seen=w);
+    if(ms===0&&!done){done=true;post.expired?.()}};
+  update();live.push(update);return{pic,badge}}
+const who=(post,extra)=>el('div',{className:'who'},avatar(post.u,color(post.u)),el('div',{},el('b',{textContent:post.u}),...(extra??[]),el('small',{textContent:ago(post.created)})));
+function card(post){
+  const v=view(post),h=data.houses.find(x=>x.id===post.h);
+  post.expired=()=>{if(!document.querySelector('dialog'))reload()};
+  return el('article',{},who(post,h?[' / ',el('button',{type:'button',className:'crumb',textContent:h.name,onclick:()=>go(tab,h.id)})]:[]),
+    el('div',{className:'pic',onclick:()=>inside(post)},v.pic,v.badge),el('h2',{textContent:post.t}),el('p',{textContent:post.d}),
+    el('div',{className:'act'},el('button',{onclick:()=>inside(post)},icon('key','#fff'),post.open?'Entrar':post.hasKey?'Llamar con clave':'Ver'),like(post),
+      el('button',{className:'alt',ariaLabel:`${post.notes} notas`,onclick:()=>inside(post)},icon('note'),String(post.notes))))}
+function like(post){
+  const b=el('button',{className:'alt',ariaLabel:'Me gusta'});
+  const paintLike=()=>{b.setAttribute('aria-pressed',post.liked);b.replaceChildren(icon('heart',post.liked?'#d8263c':'#f4efe0'),String(post.likes))};
+  const toggle=async()=>{b.disabled=true;try{const{liked}=await api('POST',`/posts/${post.id}/like`);post.likes+=liked===post.liked?0:liked?1:-1;post.liked=liked;paintLike()}catch(e){alert(e.message)}b.disabled=false};
+  b.onclick=()=>data.me?toggle():join(toggle);paintLike();return b}
+function sheet(title,...body){
+  const d=el('dialog'),close=el('button',{className:'alt',textContent:'← Volver',onclick:()=>d.close()});
+  d.setAttribute('aria-label',title);d.append(el('div',{className:'top'},close),...body);d.addEventListener('close',()=>{d.remove();if(!document.querySelector('dialog'))reload()});document.body.append(d);d.showModal();return d}
+// Primera vez: elegir nombre. La llave de la cuenta queda en este navegador.
+function join(then){
+  const name=el('input',{maxLength:20,placeholder:'tu-nombre',ariaLabel:'Tu nombre',autocomplete:'username'}),err=el('p',{className:'err',role:'alert'}),ok=el('button',{textContent:'Entrar'});
+  const form=el('form',{onsubmit:async e=>{e.preventDefault();ok.disabled=true;try{const r=await api('POST','/register',{name:name.value});token=r.token;try{localStorage.token=token}catch{}await load().catch(()=>{});data.me=r.name;d.close();then?.()}catch(x){err.textContent=x.message;ok.disabled=false}}},name,err,ok);
+  const d=sheet('Elige tu nombre',el('h2',{textContent:'Elige tu nombre'}),el('p',{textContent:'Así te verán los demás. Sin correo ni contraseña: la cuenta se guarda en este navegador.'}),form)}
+function stickerLayer(post,list,frame){
   frame.querySelectorAll('.stk').forEach(e=>e.remove());
-  (post.stickers??=[]).forEach(st=>{
-    const b=el('button',{type:'button',className:'stk',ariaLabel:`Pegatina ${st.n}: arrastra o usa las flechas; Supr la quita`});
+  list.forEach(st=>{
+    const b=el('button',{type:'button',className:'stk',ariaLabel:st.mine?`Pegatina ${st.n}: arrastra o usa las flechas; Supr la quita`:`Pegatina ${st.n}`});
     const place=()=>{b.style.left=st.x+'%';b.style.top=st.y+'%'};place();b.style.backgroundImage=`url(${stickerURL(st.n)})`;
-    let drag=false;
-    b.onpointerdown=e=>{drag=true;b.setPointerCapture(e.pointerId)};
-    b.onpointermove=e=>{if(!drag)return;const r=frame.getBoundingClientRect();st.x=clamp((e.clientX-r.left)/r.width*100);st.y=clamp((e.clientY-r.top)/r.height*100);place()};
-    b.onpointerup=b.onpointercancel=()=>{drag=false;save()};
-    b.onkeydown=e=>{const d={ArrowLeft:[-4,0],ArrowRight:[4,0],ArrowUp:[0,-4],ArrowDown:[0,4]}[e.key];
-      if(d){e.preventDefault();st.x=clamp(st.x+d[0]);st.y=clamp(st.y+d[1]);place();save()}else if(e.key==='Delete'||e.key==='Backspace'){post.stickers.splice(post.stickers.indexOf(st),1);stickerLayer(post,frame);save()}};
+    if(st.mine){let drag=false;const send=()=>api('PATCH','/stickers/'+st.id,{x:st.x,y:st.y}).catch(e=>alert(e.message));
+      b.onpointerdown=e=>{drag=true;b.setPointerCapture(e.pointerId)};
+      b.onpointermove=e=>{if(!drag)return;const r=frame.getBoundingClientRect();st.x=clamp((e.clientX-r.left)/r.width*100);st.y=clamp((e.clientY-r.top)/r.height*100);place()};
+      b.onpointerup=b.onpointercancel=()=>{if(drag){drag=false;send()}};
+      b.onkeydown=e=>{const d={ArrowLeft:[-4,0],ArrowRight:[4,0],ArrowUp:[0,-4],ArrowDown:[0,4]}[e.key];
+        if(d){e.preventDefault();st.x=clamp(st.x+d[0]);st.y=clamp(st.y+d[1]);place();send()}
+        else if(e.key==='Delete'||e.key==='Backspace'){api('DELETE','/stickers/'+st.id).then(()=>{list.splice(list.indexOf(st),1);stickerLayer(post,list,frame)}).catch(x=>alert(x.message))}}}
+    else b.style.cursor='default';
     frame.append(b)})}
-function decorate(post,frame){
-  const add=n=>{if((post.stickers??=[]).length>=12)return;const i=post.stickers.length;post.stickers.push({n,x:20+(i*23)%64,y:25+(i*31)%55});stickerLayer(post,frame);save();beep(660,.06)};
-  const photos=el('div'),err=el('p',{className:'err',role:'alert'}),file=el('input',{type:'file',accept:'image/*',ariaLabel:'Añadir foto'});
-  const show=()=>photos.replaceChildren(...(post.images??=[]).map((src,i)=>el('div',{className:'card'},el('small',{textContent:`Foto ${i+1}`}),el('img',{src,alt:`Foto ${i+1}`}))));
-  file.onchange=async()=>{const f=file.files[0];if(!f)return;if((post.images??=[]).length>=4)return err.textContent='Máximo 4 fotos.';
-    try{post.images.push(await readPhoto(f));err.textContent='';show();save()}catch{err.textContent='No pude abrir esa imagen.'}file.value=''};
-  show();stickerLayer(post,frame);
+function decorate(post,list,frame){
+  const err=el('p',{className:'err',role:'alert'}),say=e=>err.textContent=e.message;
+  const add=n=>{const i=list.length;const put=async()=>{try{list.push(await api('POST',`/posts/${post.id}/stickers`,{n,x:20+(i*23)%64,y:25+(i*31)%55}));stickerLayer(post,list,frame);beep(660,.06)}catch(e){say(e)}};data.me?put():join(put)};
+  const undo=async()=>{const st=list.findLast(x=>x.mine);if(!st)return;try{await api('DELETE','/stickers/'+st.id);list.splice(list.indexOf(st),1);stickerLayer(post,list,frame)}catch(e){say(e)}};
+  stickerLayer(post,list,frame);
   const tray=el('div',{className:'tray',hidden:true},...Object.keys(STICKERS).map(n=>el('button',{type:'button',ariaLabel:'Pegar '+n,onclick:()=>add(n)},el('img',{src:stickerURL(n),alt:''}))),
-    el('button',{type:'button',className:'alt',textContent:'Quitar la última',onclick:()=>{post.stickers?.pop();stickerLayer(post,frame);save()}}),
-    el('span',{className:'hint',textContent:'Arrástrala sobre la imagen.'}));
+    el('button',{type:'button',className:'alt',textContent:'Quitar la última',onclick:undo}),el('span',{className:'hint',textContent:'Arrástrala sobre la imagen.'}));
   const peg=el('button',{type:'button',className:'alt',textContent:'Pegatinas',onclick:()=>{tray.hidden=!tray.hidden;peg.setAttribute('aria-expanded',!tray.hidden)}});peg.setAttribute('aria-expanded',false);
-  file.hidden=true;
-  return el('div',{},el('div',{className:'tools'},peg,el('button',{type:'button',className:'alt',textContent:'+ Foto',onclick:()=>file.click()})),tray,file,err,photos)}
+  return el('div',{},el('div',{className:'tools'},peg),tray,err)}
 function inside(post){
-  const v=view(post),frame=el('div',{className:'pic'},v.pic,v.badge),content=el('div'),err=el('p',{className:'err',role:'alert'});let was=null,busy=false;
-  const draw=()=>{const is=!post.anim&&progress(post)>=1;if(is===was)return;was=is;
-    if(is){content.replaceChildren();
-      if(post.text)content.append(el('div',{className:'card'},el('small',{textContent:'Carta'}),post.text));
-      if(post.link)content.append(el('div',{className:'card'},el('small',{textContent:'Enlace'}),el('a',{href:post.link,target:'_blank',rel:'noopener noreferrer',textContent:new URL(post.link).hostname+' →'})));
-      content.append(decorate(post,frame));
-      const notes=el('div'),line=t=>el('div',{className:'card'},el('small',{textContent:'Nota de visita'}),t),inp=el('input',{maxLength:200,placeholder:'Deja una nota…',ariaLabel:'Nota'});
-      notes.append(...(post.notes??=[]).map(line));
-      content.append(notes,el('form',{className:'row',onsubmit:e=>{e.preventDefault();const t=inp.value.trim();if(!t)return;post.notes.push(t);notes.append(line(t));inp.value='';save()}},inp,el('button',{textContent:'Dejar'})));
-    }else{
-      const key=el('input',{placeholder:'Clave',ariaLabel:'Clave',autocomplete:'off'});
-      content.replaceChildren(el('div',{className:'card',textContent:'Todavía está cerrada. Puedes esperar a que se aclare'+(post.key?' o llamar con la clave.':'.')}),
-        post.key?el('form',{className:'row',onsubmit:async e=>{e.preventDefault();if(busy)return;busy=true;const good=key.value.trim().toLowerCase()===post.key.toLowerCase();err.textContent='';frame.scrollIntoView({block:'nearest'});await unlock(frame,good);busy=false;if(good){key.blur();reveal(post)}else err.textContent='Esa no es la clave.'}},key,el('button',{textContent:'Llamar'})):'',err)}};
-  draw();live.push(draw);
-  sheet(post.t,el('div',{className:'who'},avatar(post.u,post.c),el('div',{},el('b',{textContent:post.u}),el('small',{textContent:post.when}))),frame,el('h2',{textContent:post.t}),el('p',{textContent:post.d}),content)}
+  const v=view(post),frame=el('div',{className:'pic'},v.pic,v.badge),content=el('div',{},el('p',{textContent:'Abriendo…'})),err=el('p',{className:'err',role:'alert'});let busy=false;
+  const open=d=>{content.replaceChildren();
+    if(d.text)content.append(el('div',{className:'card'},el('small',{textContent:'Carta'}),d.text));
+    if(d.link&&URL.canParse(d.link)&&d.link.startsWith('https://'))content.append(el('div',{className:'card'},el('small',{textContent:'Enlace'}),el('a',{href:d.link,target:'_blank',rel:'noopener noreferrer',textContent:new URL(d.link).hostname+' →'})));
+    d.images.forEach((src,i)=>content.append(el('div',{className:'card'},el('small',{textContent:`Foto ${i+1}`}),el('img',{src,alt:`Foto ${i+1}`}))));
+    content.append(decorate(post,d.stickers,frame));
+    const notes=el('div'),line=c=>el('div',{className:'card'},el('small',{textContent:'Nota de '+c.u}),c.text),inp=el('input',{maxLength:200,placeholder:'Deja una nota…',ariaLabel:'Nota'});
+    notes.append(...d.comments.map(line));
+    const send=async()=>{const t=inp.value.trim();if(!t)return;try{notes.append(line(await api('POST',`/posts/${post.id}/notes`,{text:t})));inp.value='';err.textContent=''}catch(e){err.textContent=e.message}};
+    content.append(notes,el('form',{className:'row',onsubmit:e=>{e.preventDefault();data.me?send():join(send)}},inp,el('button',{textContent:'Dejar'})),err);
+    if(post.mine){const del=el('button',{type:'button',className:'alt danger',textContent:'Borrar puerta',onclick:async()=>{if(!del.dataset.sure){del.dataset.sure=1;del.textContent='Toca otra vez para borrarla';return}try{await api('DELETE','/posts/'+post.id);dlg.close()}catch(e){err.textContent=e.message}}});content.append(del)}};
+  const closed=()=>{const key=el('input',{placeholder:'Clave',ariaLabel:'Clave',autocomplete:'off',maxLength:40});
+    const knock=async()=>{if(busy||!key.value.trim())return;busy=true;err.textContent='';let problem='';
+      try{await api('POST',`/posts/${post.id}/knock`,{key:key.value})}catch(e){problem=e.message}
+      frame.scrollIntoView({block:'nearest'});await unlock(frame,!problem);busy=false;
+      if(problem)return err.textContent=problem;key.blur();fetchDoor(true)};
+    content.replaceChildren(el('div',{className:'card',textContent:'Todavía está cerrada. Puedes esperar a que se aclare'+(post.hasKey?' o llamar con la clave.':'.')}),
+      post.hasKey?el('form',{className:'row',onsubmit:e=>{e.preventDefault();data.me?knock():join(knock)}},key,el('button',{textContent:'Llamar'})):'',err)};
+  // la imagen se va aclarando de golpe cuando la puerta se abre delante de ti
+  const clear=async src=>{const full=await image(src),from=Math.max(0,1-Math.max(0,post.end-Date.now())/post.wait),t0=performance.now();
+    await new Promise(ok=>{const step=t=>{const k=calm?1:Math.min(1,(t-t0)/1800);paint(v.pic,full,from+(1-from)*k);k<1?requestAnimationFrame(step):ok()};requestAnimationFrame(step)})};
+  const fetchDoor=async animate=>{try{const d=await api('GET','/posts/'+post.id);
+      if(d.post.open){if(animate&&!post.open)await clear(d.post.pic);else await draw(v.pic,d.post.pic);post.open=true;v.badge.hidden=true;open(d)}else{stamp(Object.assign(post,d.post));await draw(v.pic,post.pic);closed()}}
+    catch(e){content.replaceChildren(el('p',{className:'err',role:'alert',textContent:e.message}))}};
+  post.expired=()=>fetchDoor(true);
+  const dlg=sheet(post.t,who(post),frame,el('h2',{textContent:post.t}),el('p',{textContent:post.d}),content);
+  fetchDoor(false)}
 function create(){
-  let full=sceneArt('mar'),photo=null;
+  if(!data.me)return join(create);
+  let full=sceneArt('mar');
   const pre=document.createElement('canvas'),range=el('input',{type:'range',min:0,max:100,value:30,ariaLabel:'Cuánto se ve'});
   const show=()=>paint(pre,full,range.value/100);range.oninput=show;show();
   const file=el('input',{type:'file',accept:'image/*',ariaLabel:'Tu foto'}),err=el('p',{className:'err',role:'alert'});
   file.onchange=async()=>{const f=file.files[0];if(!f)return;try{const bmp=await createImageBitmap(f);
-    // recorte centrado a 4:3
-    full=art(400,300,g=>{const k=Math.max(400/bmp.width,300/bmp.height);g.drawImage(bmp,(400-bmp.width*k)/2,(300-bmp.height*k)/2,bmp.width*k,bmp.height*k)});photo=full.toDataURL('image/jpeg',.8);show()}catch{err.textContent='No pude abrir esa imagen. Prueba con otra.'}};
+    full=art(400,300,g=>{const k=Math.max(400/bmp.width,300/bmp.height);g.drawImage(bmp,(400-bmp.width*k)/2,(300-bmp.height*k)/2,bmp.width*k,bmp.height*k)});show()}catch{err.textContent='No pude abrir esa imagen. Prueba con otra.'}};
   const more=el('input',{type:'file',accept:'image/*',multiple:true,ariaLabel:'Fotos de dentro'});let images=[];
   more.onchange=async()=>{try{images=await Promise.all([...more.files].slice(0,4).map(readPhoto));err.textContent=more.files.length>4?'Solo se guardan las 4 primeras.':''}catch{images=[];err.textContent='No pude abrir una de esas imágenes.'}};
   const t=el('input',{maxLength:60,ariaLabel:'Título'}),d=el('input',{maxLength:120,ariaLabel:'Pista'}),text=el('textarea',{rows:4,maxLength:2000,ariaLabel:'Carta'}),link=el('input',{type:'url',placeholder:'https://',ariaLabel:'Enlace'}),key=el('input',{maxLength:40,ariaLabel:'Clave',autocomplete:'off'}),wait=el('select',{ariaLabel:'Se abre sola en'});
   for(const[ms,name]of[[60e3,'1 minuto (para probar)'],[3600e3,'1 hora'],[86400e3,'1 día'],[172800e3,'48 horas'],[604800e3,'1 semana']])wait.append(el('option',{value:ms,textContent:name}));
-  const where=el('select',{ariaLabel:'Casa'}),mine=houses.filter(h=>h.u==='tú');
+  const where=el('select',{ariaLabel:'Casa'}),mine=data.houses.filter(h=>h.mine);
   where.append(...(mine.length?mine.map(h=>el('option',{value:h.id,textContent:h.name,selected:h.id===house})):[el('option',{value:'',textContent:'mi-casa (se crea ahora)'})]));
-  const lab=(x,c)=>[el('label',{textContent:x}),c];
-  const form=el('form',{noValidate:true,onsubmit:e=>{e.preventDefault();const url=link.value.trim();
+  const lab=(x,c)=>[el('label',{textContent:x}),c],ok=el('button',{textContent:'Crear publicación'});
+  // ocho versiones pixeladas: el servidor enseña una u otra según lo que falte
+  const levels=()=>Array.from({length:8},(_,k)=>{const w=Math.round(8*Math.pow(50,(k/8)**2)),c=art(w,Math.round(w*.75),(g,a,b)=>g.drawImage(full,0,0,a,b)),png=c.toDataURL();return png.length<90000?png:c.toDataURL('image/jpeg',.8)});
+  let made='';
+  const form=el('form',{noValidate:true,onsubmit:async e=>{e.preventDefault();const url=link.value.trim();
     if(!t.value.trim())return err.textContent='Ponle un título.';
-    if(!text.value.trim()&&!url&&!photo&&!images.length)return err.textContent='Pon algo dentro: una foto, una carta o un enlace.';
+    if(!text.value.trim()&&!url&&!file.files.length&&!images.length)return err.textContent='Pon algo dentro: una foto, una carta o un enlace.';
     if(url&&!(url.startsWith('https://')&&URL.canParse(url)))return err.textContent='El enlace debe empezar por https://';
-    const post={u:'tú',c:'#8b4fd8',s:'mar',photo,t:t.value.trim(),d:d.value.trim(),when:'ahora',start:Date.now(),wait:+wait.value,key:key.value.trim(),text:text.value.trim(),link:url,images,full,h:where.value||addHouse('mi-casa','').id};
-    posts.unshift(post);save();if(house)house=post.h;else tab='inicio';only=null;dlg.close();scrollTo(0,0)}},
-    ...[lab('Tu foto (si no eliges, va esta de ejemplo)',file),el('div',{className:'pic',style:'margin-top:10px'},pre),lab('Mueve para ver cómo se va aclarando',range),lab('Título',t),lab('¿En qué casa?',where),lab('Carta de dentro',text),lab('Se abre sola en',wait)].flat(),el('details',{},el('summary',{textContent:'Más opciones'}),...[lab('Clave para entrar antes',key),lab('Pista que ven todos',d),lab('Fotos de dentro (hasta 4)',more),lab('Enlace de dentro',link)].flat()),err,el('div',{className:'act'},el('button',{textContent:'Crear publicación'})));
-  const dlg=sheet('Crear',el('h2',{textContent:'Nueva publicación'}),form)}
-let tab='inicio',only=null,house=null;
-function people(){const names=[...new Map(posts.map(p=>[p.u,p.c]))];
-  return el('div',{className:'people'},...names.map(([u,c])=>{const b=el('button',{onclick:()=>{only=only===u?null:u;render()}},avatar(u,c),u);b.setAttribute('aria-pressed',only===u);return b}))}
-function go(t,h=null){tab=t;house=h;only=null;render();scrollTo(0,0)}
-function myHouses(){const mine=houses.filter(h=>h.u==='tú');
-  const name=el('input',{maxLength:40,placeholder:'nombre-de-la-casa',ariaLabel:'Nombre de la casa'}),desc=el('input',{maxLength:100,placeholder:'¿Qué vas a guardar? (opcional)',ariaLabel:'Descripción de la casa'}),err=el('p',{className:'err',role:'alert'});
-  const form=el('form',{className:'card',hidden:mine.length>0,onsubmit:e=>{e.preventDefault();const n=name.value.trim();if(!n)return err.textContent='Ponle un nombre.';go('casas',addHouse(n,desc.value.trim()).id)}},el('small',{textContent:'Nueva casa'}),name,desc,err,el('button',{textContent:'Crear casa'}));
-  return[el('h2',{textContent:'Mis casas'}),el('p',{textContent:'Cada casa guarda tus puertas.'}),el('div',{className:'gap'},
-    ...mine.map(h=>{const list=posts.filter(p=>p.h===h.id),locked=list.filter(p=>progress(p)<1).length;
-      return el('button',{type:'button',className:'repo',onclick:()=>go('casas',h.id)},el('b',{},icon('home','#ffcb3d'),h.name),h.desc?el('span',{textContent:h.desc}):'',el('span',{textContent:`${list.length} ${list.length===1?'puerta':'puertas'} · ${locked} con candado`}))}),
+    ok.disabled=true;err.textContent='Guardando…';
+    try{const h=where.value||made||(made=(await api('POST','/houses',{name:'mi-casa'})).id);
+      await api('POST','/posts',{h,t:t.value,d:d.value,wait:+wait.value,key:key.value,text:text.value,link:url,full:full.toDataURL('image/jpeg',.8),levels:levels(),images});
+      if(house)house=h;else tab='inicio';only=null;dlg.close();scrollTo(0,0)}catch(x){err.textContent=x.message;ok.disabled=false}}},
+    ...[lab('Tu foto (si no eliges, va esta de ejemplo)',file),el('div',{className:'pic',style:'margin-top:10px'},pre),lab('Mueve para ver cómo se va aclarando',range),lab('Título',t),lab('¿En qué casa?',where),lab('Carta de dentro',text),lab('Se abre sola en',wait)].flat(),el('details',{},el('summary',{textContent:'Más opciones'}),...[lab('Clave para entrar antes',key),lab('Pista que ven todos',d),lab('Fotos de dentro (hasta 4)',more),lab('Enlace de dentro',link)].flat()),err,el('div',{className:'act'},ok));
+  const dlg=sheet('Crear',el('h2',{textContent:'Nueva publicación'}),el('p',{textContent:'La podrá ver cualquiera que entre en la página, cuando se abra.'}),form)}
+function people(){const names=[...new Set(data.posts.map(p=>p.u))];
+  return el('div',{className:'people'},...names.map(u=>{const b=el('button',{onclick:()=>{only=only===u?null:u;render()}},avatar(u,color(u)),u);b.setAttribute('aria-pressed',only===u);return b}))}
+function myHouses(){
+  if(!data.me)return[el('h2',{textContent:'Mis casas'}),el('p',{textContent:'Elige un nombre para crear tu primera casa.'}),el('div',{className:'gap'},el('button',{textContent:'Elegir nombre',onclick:()=>join()}))];
+  const mine=data.houses.filter(h=>h.mine);
+  const name=el('input',{maxLength:40,placeholder:'nombre-de-la-casa',ariaLabel:'Nombre de la casa'}),desc=el('input',{maxLength:100,placeholder:'¿Qué vas a guardar? (opcional)',ariaLabel:'Descripción de la casa'}),err=el('p',{className:'err',role:'alert'}),ok=el('button',{textContent:'Crear casa'});
+  const form=el('form',{className:'card',hidden:mine.length>0,onsubmit:async e=>{e.preventDefault();if(!name.value.trim())return err.textContent='Ponle un nombre.';ok.disabled=true;try{go('casas',(await api('POST','/houses',{name:name.value,desc:desc.value})).id)}catch(x){err.textContent=x.message;ok.disabled=false}}},el('small',{textContent:'Nueva casa'}),name,desc,err,ok);
+  return[el('h2',{textContent:'Mis casas'}),el('p',{textContent:`${data.me} · cada casa guarda tus puertas.`}),el('div',{className:'gap'},
+    ...mine.map(h=>el('button',{type:'button',className:'repo',onclick:()=>go('casas',h.id)},el('b',{},icon('home','#ffcb3d'),h.name),h.descr?el('span',{textContent:h.descr}):'',el('span',{textContent:`${h.doors} ${h.doors===1?'puerta':'puertas'} · ${h.locked} con candado`}))),
     mine.length?el('button',{textContent:'+ Nueva casa',onclick:e=>{form.hidden=false;e.target.hidden=true;name.focus()}}):'',form)]}
-function houseView(){const h=houses.find(x=>x.id===house),list=posts.filter(p=>p.h===house);
-  return[el('button',{className:'alt',textContent:'← Volver',onclick:()=>go(tab)}),el('h2',{className:'crumbs'},el('span',{textContent:h.u+' / '}),h.name),el('p',{textContent:h.desc}),
-    el('div',{className:'gap'},h.u==='tú'?el('button',{textContent:'+ Nueva puerta',onclick:create}):''),...(list.length?list.map(card):[el('p',{textContent:'Esta casa aún no tiene puertas.'})])]}
-function render(){if(document.querySelector('dialog'))return;live=[];main.replaceChildren(...(house?houseView():tab==='casas'?myHouses():[people(),...posts.filter(p=>!only||p.u===only).map(card)]));
-  const item=(id,ic,name,go)=>{const b=el('button',{onclick:go},icon(ic,'#fff'),name);if(tab===id)b.setAttribute('aria-current','page');return b};
-  const goTo=id=>()=>go(id);
-  document.querySelector('nav').replaceChildren(item('inicio','street','Inicio',goTo('inicio')),item('crear','plus','Crear',create),item('casas','home','Mis casas',goTo('casas')))}
-(async()=>{
-  for(const p of posts)p.full=sceneArt(p.s);
-  try{for(const p of JSON.parse(localStorage.mine||'[]').reverse()){p.full=sceneArt('mar');if(p.photo){const i=await image(p.photo);p.full=art(400,300,g=>g.drawImage(i,0,0))}p.when='tuya';posts.unshift(p)}}catch{}
-  try{houses.push(...JSON.parse(localStorage.houses||'[]'))}catch{}
-  const lost=posts.filter(p=>!houseOf(p));if(lost.length){const h=addHouse('mi-casa','');lost.forEach(p=>p.h=h.id);save()}
-  document.body.append(el('nav',{ariaLabel:'Secciones'}));render();
-  setInterval(()=>live.forEach(f=>f()),1000)})();
+function houseView(){const h=data.houses.find(x=>x.id===house),back=el('button',{className:'alt',textContent:'← Volver',onclick:()=>go(tab)});
+  if(!h)return[back,el('p',{textContent:'Cargando…'})];const list=data.posts.filter(p=>p.h===house);
+  return[back,el('h2',{className:'crumbs'},el('span',{textContent:h.u+' / '}),h.name),el('p',{textContent:h.descr}),
+    el('div',{className:'gap'},h.mine?el('button',{textContent:'+ Nueva puerta',onclick:create}):''),...(list.length?list.map(card):[el('p',{textContent:'Esta casa aún no tiene puertas.'})])]}
+function render(){live=[];main.replaceChildren(...(house?houseView():tab==='casas'?myHouses():[people(),...(data.posts.length?data.posts.filter(p=>!only||p.u===only).map(card):[el('p',{textContent:'Todavía no hay puertas. Crea la primera.'})])]));
+  const item=(id,ic,name,run)=>{const b=el('button',{onclick:run},icon(ic,'#fff'),name);if(tab===id)b.setAttribute('aria-current','page');return b};
+  document.querySelector('nav').replaceChildren(item('inicio','street','Inicio',()=>go('inicio')),item('crear','plus','Crear',create),item('casas','home','Mis casas',()=>go('casas')))}
+document.body.append(el('nav',{ariaLabel:'Secciones'}));main.replaceChildren(el('p',{textContent:'Cargando…'}));reload();
+setInterval(()=>live.forEach(f=>f()),1000);
+// lo nuevo de otros llega solo, sin pisar lo que estés escribiendo
+setInterval(()=>{if(!document.hidden&&!document.querySelector('dialog')&&!main.querySelector('form:not([hidden])'))load().catch(()=>{})},30000);
 </script></body></html>

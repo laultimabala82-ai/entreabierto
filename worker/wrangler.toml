@@ -1,0 +1,12 @@
+name = "entreabierto"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+ORIGIN = "https://laultimabala82-ai.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "entreabierto"
+database_id = "9fda3141-72c6-4e8a-bee7-908896912b0d"
