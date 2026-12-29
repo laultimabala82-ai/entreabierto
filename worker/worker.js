@@ -1,5 +1,6 @@
 // API de Entreabierto. Lo cerrado (imagen, carta, enlace) nunca sale de aquí hasta que toca.
 const HOUR = 3600e3, DAY = 24 * HOUR;
+const PHOTOS = 20;
 const WAITS = [60e3, HOUR, DAY, 2 * DAY, 7 * DAY];
 const STICKERS = ['corazón', 'estrella', 'gato', 'flor', 'fantasma', 'corona'];
 const IMG = /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/]+=*$/;
@@ -111,12 +112,29 @@ async function route(req, env, path, body, me, ip) {
     if (!post.open) return { post };
     const [p, photos, notes, stickers] = await db.batch([
       db.prepare('SELECT text, link FROM posts WHERE id=?').bind(id),
-      db.prepare("SELECT data FROM images WHERE post_id=? AND kind='photo' ORDER BY n").bind(id),
+      db.prepare("SELECT n, data FROM images WHERE post_id=? AND kind='photo' ORDER BY n").bind(id),
       db.prepare('SELECT n.id, n.text, u.name u FROM notes n JOIN users u ON u.id=n.user_id WHERE n.post_id=? ORDER BY n.created LIMIT 100').bind(id),
       db.prepare('SELECT id, n, x, y, user_id FROM stickers WHERE post_id=?').bind(id),
     ]);
-    return { post, ...p.results[0], images: photos.results.map(r => r.data), comments: notes.results,
+    return { post, ...p.results[0], images: photos.results.map(r => r.data), nums: photos.results.map(r => r.n), comments: notes.results,
       stickers: stickers.results.map(({ user_id, ...s }) => ({ ...s, mine: post.mine || user_id === me?.id })) };
+  }
+
+  // Las fotos de dentro se suben de una en una; solo su dueño las pone o las quita.
+  if (a === 'posts' && b === 'photos' && (m === 'POST' || m === 'DELETE')) {
+    const u = user();
+    need(await db.prepare('SELECT 1 FROM posts WHERE id=? AND user_id=?').bind(id, u.id).first(), 'Solo su dueño puede cambiar las fotos.', 403);
+    if (m === 'DELETE') {
+      await db.prepare("DELETE FROM images WHERE post_id=? AND kind='photo' AND n=?").bind(id, Number(seg[3])).run();
+      return { ok: true };
+    }
+    const data = img(body.data);
+    const { n } = await db.prepare("SELECT count(*) n FROM images WHERE post_id=? AND kind='photo'").bind(id).first();
+    need(n < PHOTOS, `Máximo ${PHOTOS} fotos por puerta.`);
+    await limit(db, 'photo:' + u.id, 100, DAY);
+    await limit(db, 'photo-ip:' + ip, 200, DAY);
+    await db.prepare("INSERT INTO images(post_id,kind,n,data) SELECT ?1,'photo',coalesce(max(n),-1)+1,?2 FROM images WHERE post_id=?1 AND kind='photo'").bind(id, data).run();
+    return { ok: true };
   }
 
   if (m === 'POST' && a === 'posts' && b === 'knock') {
